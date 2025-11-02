@@ -1,0 +1,51 @@
+import {
+  CreateAccountSyncDto,
+  UpdateAccountSyncDto
+} from '@ghostfolio/common/dtos/account-sync.dto';
+import { AccountSync } from '@ghostfolio/common/entities/account-sync.entity';
+import { AccountSyncProvidersResponse } from '@ghostfolio/common/interfaces/responses/account-sync-providers-response.interface';
+
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AccountSyncDataService {
+  constructor(private http: HttpClient) {}
+
+  getAccountSyncs(): Observable<AccountSync[]> {
+    return this.http.get<AccountSync[]>('/api/v1/account-syncs');
+  }
+
+  createAccountSync(
+    accountSync: CreateAccountSyncDto
+  ): Observable<AccountSync> {
+    return this.http.post<AccountSync>('/api/v1/account-syncs', accountSync);
+  }
+
+  updateAccountSync(
+    id: string,
+    accountSync: UpdateAccountSyncDto
+  ): Observable<AccountSync> {
+    return this.http.put<AccountSync>(
+      `/api/v1/account-syncs/${id}`,
+      accountSync
+    );
+  }
+
+  deleteAccountSync(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/v1/account-syncs/${id}`);
+  }
+
+  getSyncProviders(): Observable<AccountSyncProvidersResponse> {
+    return this.http.get<AccountSyncProvidersResponse>(
+      '/api/v1/account-sync-providers'
+    );
+  }
+
+  syncNow(id: string): Observable<void> {
+    return this.http.post<void>(`/api/v1/account-syncs/${id}/sync`, {});
+  }
+}

@@ -1,3 +1,5 @@
+import { AccountSyncModule } from '@ghostfolio/api/app/account-sync/account-sync.module';
+import { SyncModule } from '@ghostfolio/api/app/sync/sync.module';
 import { EventsModule } from '@ghostfolio/api/events/events.module';
 import { HtmlTemplateMiddleware } from '@ghostfolio/api/middlewares/html-template.middleware';
 import { ConfigurationModule } from '@ghostfolio/api/services/configuration/configuration.module';
@@ -61,6 +63,7 @@ import { UserModule } from './user/user.module';
     AdminModule,
     AccessModule,
     AccountModule,
+    AccountSyncModule,
     AiModule,
     ApiKeysModule,
     AssetModule,
@@ -133,6 +136,7 @@ import { UserModule } from './user/user.module';
     SitemapModule,
     SubscriptionModule,
     SymbolModule,
+    SyncModule,
     TagsModule,
     UserModule,
     WatchlistModule

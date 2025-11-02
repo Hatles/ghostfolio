@@ -83,6 +83,7 @@
     "@nestjs/platform-express": "11.1.8",
     "@nestjs/schedule": "6.0.1",
     "@nestjs/serve-static": "5.0.4",
+    "@nestjs/swagger": "^11.2.1",
     "@openrouter/ai-sdk-provider": "0.7.2",
     "@prisma/client": "6.18.0",
     "@simplewebauthn/browser": "13.1.0",

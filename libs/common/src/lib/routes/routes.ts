@@ -68,6 +68,12 @@ export const internalRoutes: Record<string, InternalRoute> = {
     routerLink: ['/accounts'],
     title: $localize`Accounts`
   },
+  accountsSyncs: {
+    // New route
+    path: 'accounts-syncs',
+    routerLink: ['/accounts-syncs'],
+    title: $localize`Accounts Syncs`
+  },
   api: {
     excludeFromAssistant: true,
     path: 'api',

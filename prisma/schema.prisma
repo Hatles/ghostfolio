@@ -287,6 +287,18 @@ model User {
   @@index([thirdPartyId])
 }
 
+model AccountSync {
+  id            String    @id @default(cuid())
+  userId        String
+  providerId    String
+  configuration Json
+  syncFrequency String
+  lastSyncAt    DateTime?
+  status        String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
 enum AccessPermission {
   READ
   READ_RESTRICTED

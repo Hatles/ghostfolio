@@ -102,6 +102,15 @@ const routes: Routes = [
       import('./pages/portfolio/portfolio-page.routes').then((m) => m.routes)
   },
   {
+    canActivate: [AuthGuard],
+    loadComponent: () =>
+      import('./pages/account-sync/account-sync.component').then(
+        (c) => c.AccountSyncComponent
+      ),
+    path: internalRoutes.accountsSyncs.path,
+    title: internalRoutes.accountsSyncs.title
+  },
+  {
     path: publicRoutes.pricing.path,
     loadChildren: () =>
       import('./pages/pricing/pricing-page.routes').then((m) => m.routes)

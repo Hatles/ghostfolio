@@ -3,3 +3,9 @@
 /apps/client/src/polyfills.ts
 /dist
 /test/import
+node_modules/
+build/
+coverage/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
