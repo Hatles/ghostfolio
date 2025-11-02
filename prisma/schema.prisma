@@ -289,6 +289,7 @@ model User {
 
 model AccountSync {
   id            String    @id @default(cuid())
+  name          String
   userId        String
   providerId    String
   configuration Json

@@ -5,59 +5,96 @@ import { SyncProviderParameter } from '@ghostfolio/common/interfaces/sync-provid
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 
 import { AccountSyncDataService } from '../../../../services/account-sync-data.service';
 
 @Component({
   selector: 'gf-add-account-sync',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule
+  ],
   template: `
-    <h2>Add New Account Sync</h2>
+    <h1 class="d-none d-sm-block h3 mb-3" i18n>Add New Account Sync</h1>
     <form (ngSubmit)="onSubmit()">
+      <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
       <div>
-        <label for="providerId">Provider:</label>
-        <select
-          id="providerId"
-          name="providerId"
-          required
-          [(ngModel)]="newAccountSync.providerId"
-          (change)="onProviderChange($event)"
-        >
-          <option
-            *ngFor="let provider of (syncProviders$ | async)?.providers"
-            [value]="provider.id"
+        <mat-form-field appearance="outline">
+          <mat-label>Name</mat-label>
+          <input
+            matInput
+            name="name"
+            required
+            [(ngModel)]="newAccountSync.name"
+          />
+        </mat-form-field>
+      </div>
+
+      <div>
+        <mat-form-field appearance="outline">
+          <mat-label>Provider</mat-label>
+          <mat-select
+            name="providerId"
+            required
+            [(ngModel)]="newAccountSync.providerId"
+            (selectionChange)="onProviderChange($event)"
           >
-            {{ provider.name }}
-          </option>
-        </select>
+            <mat-option
+              *ngFor="let provider of (syncProviders$ | async)?.providers"
+              [value]="provider.id"
+            >
+              {{ provider.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
 
       <div *ngIf="selectedProviderParameters$ | async as parameters">
         <div *ngFor="let param of parameters">
-          <label [for]="param.id">{{ param.label }}:</label>
-          <input
-            required
-            [id]="param.id"
-            [name]="param.id"
-            [type]="param.type"
-            [(ngModel)]="newAccountSync.configuration[param.id]"
-          />
+          <mat-form-field appearance="outline">
+            <mat-label>{{ param.label }}</mat-label>
+            <input
+              matInput
+              required
+              [name]="param.id"
+              [type]="param.type"
+              [(ngModel)]="newAccountSync.configuration[param.id]"
+            />
+          </mat-form-field>
         </div>
       </div>
 
       <div>
-        <label for="syncFrequency">Sync Frequency:</label>
-        <input
-          id="syncFrequency"
-          name="syncFrequency"
-          required
-          [(ngModel)]="newAccountSync.syncFrequency"
-        />
+        <mat-form-field appearance="outline">
+          <mat-label>Sync Frequency</mat-label>
+          <mat-select
+            name="syncFrequency"
+            required
+            [(ngModel)]="newAccountSync.syncFrequency"
+          >
+            <mat-option value="never">Never</mat-option>
+            <mat-option value="daily">Daily</mat-option>
+            <mat-option value="never">Weekly</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
-      <button type="submit">Add Sync</button>
+
+      <div>
+        <button color="primary" mat-raised-button type="submit">
+          Add Sync
+        </button>
+      </div>
     </form>
   `,
   styles: []
@@ -66,6 +103,7 @@ export class AddAccountSyncComponent implements OnInit {
   @Output() syncAdded = new EventEmitter<void>();
 
   newAccountSync: CreateAccountSyncDto = {
+    name: '',
     providerId: '',
     configuration: {},
     syncFrequency: ''
@@ -73,15 +111,22 @@ export class AddAccountSyncComponent implements OnInit {
 
   syncProviders$: Observable<AccountSyncProvidersResponse>;
   selectedProviderParameters$: Observable<SyncProviderParameter[]>;
+  error: string;
+
+  private selectedProviderId$ = new BehaviorSubject<string>(null);
 
   constructor(private accountSyncDataService: AccountSyncDataService) {
     this.syncProviders$ = this.accountSyncDataService.getSyncProviders();
-    this.selectedProviderParameters$ = this.syncProviders$.pipe(
-      map((providers) => {
-        const selectedProvider = providers.providers.find(
-          (p) => p.id === this.newAccountSync.providerId
+    this.selectedProviderParameters$ = this.selectedProviderId$.pipe(
+      switchMap((providerId) => {
+        return this.syncProviders$.pipe(
+          map((providers) => {
+            const selectedProvider = providers.providers.find(
+              (p) => p.id === providerId
+            );
+            return selectedProvider ? selectedProvider.parameters : [];
+          })
         );
-        return selectedProvider ? selectedProvider.parameters : [];
       })
     );
   }
@@ -90,23 +135,31 @@ export class AddAccountSyncComponent implements OnInit {
     /* empty */
   }
 
-  onProviderChange(event: Event): void {
-    const selectElement = event.target as HTMLSelectElement;
-    this.newAccountSync.providerId = selectElement.value;
+  onProviderChange(event: MatSelectChange): void {
+    this.newAccountSync.providerId = event.value;
+    this.selectedProviderId$.next(event.value);
     this.newAccountSync.configuration = {}; // Reset configuration when provider changes
   }
 
   onSubmit(): void {
+    this.error = null;
     this.accountSyncDataService
       .createAccountSync(this.newAccountSync)
-      .subscribe(() => {
-        this.syncAdded.emit();
-        // Reset form
-        this.newAccountSync = {
-          providerId: '',
-          configuration: {},
-          syncFrequency: ''
-        };
-      });
+      .subscribe(
+        () => {
+          this.syncAdded.emit();
+          // Reset form
+          this.newAccountSync = {
+            name: '',
+            providerId: '',
+            configuration: {},
+            syncFrequency: ''
+          };
+        },
+        (error) => {
+          this.error = error.message;
+          console.error(error);
+        }
+      );
   }
 }

@@ -27,7 +27,8 @@ export class AccountSyncService {
     userId: string,
     createAccountSyncDto: CreateAccountSyncDto
   ): Promise<AccountSync> {
-    const { providerId, configuration, syncFrequency } = createAccountSyncDto;
+    const { name, providerId, configuration, syncFrequency } =
+      createAccountSyncDto;
 
     const provider = this.syncProviderManager.get(providerId);
     if (!provider) {
@@ -37,6 +38,7 @@ export class AccountSyncService {
     return this.prismaService.accountSync.create({
       data: {
         userId,
+        name,
         providerId,
         configuration,
         syncFrequency,
