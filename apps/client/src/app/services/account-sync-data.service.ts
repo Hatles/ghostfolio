@@ -2,8 +2,10 @@ import {
   CreateAccountSyncDto,
   UpdateAccountSyncDto
 } from '@ghostfolio/common/dtos/account-sync.dto';
+import { ManualSyncRequest } from '@ghostfolio/common/dtos/manual-sync-request.dto';
 import { AccountSync } from '@ghostfolio/common/entities/account-sync.entity';
 import { AccountSyncProvidersResponse } from '@ghostfolio/common/interfaces/responses/account-sync-providers-response.interface';
+import { SyncJobStatus } from '@ghostfolio/common/interfaces/sync-job-status.interface';
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
@@ -45,7 +47,32 @@ export class AccountSyncDataService {
     );
   }
 
-  syncNow(id: string): Observable<void> {
-    return this.http.post<void>(`/api/v1/account-syncs/${id}/sync`, {});
+  syncNow(
+    id: string,
+    manualParameters?: { [key: string]: any }
+  ): Observable<{ message: string; jobId: string }> {
+    return this.http.post<{ message: string; jobId: string }>(
+      `/api/v1/account-syncs/${id}/sync`,
+      {
+        manualParameters: manualParameters ?? {}
+      } as ManualSyncRequest
+    );
+  }
+
+  getJobStatus(id: string, jobId: string): Observable<SyncJobStatus> {
+    return this.http.get<SyncJobStatus>(
+      `/api/v1/account-syncs/${id}/sync/${jobId}/status`
+    );
+  }
+
+  sendJobResponse(
+    id: string,
+    jobId: string,
+    response?: { [key: string]: any }
+  ): Observable<string> {
+    return this.http.post<string>(
+      `/api/v1/account-syncs/${id}/sync/${jobId}/respond`,
+      response ?? {}
+    );
   }
 }

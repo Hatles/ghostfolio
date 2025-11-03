@@ -85,7 +85,7 @@ import { AccountSyncDataService } from '../../../../services/account-sync-data.s
           >
             <mat-option value="never">Never</mat-option>
             <mat-option value="daily">Daily</mat-option>
-            <mat-option value="never">Weekly</mat-option>
+            <mat-option value="weekly">Weekly</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
@@ -124,7 +124,9 @@ export class AddAccountSyncComponent implements OnInit {
             const selectedProvider = providers.providers.find(
               (p) => p.id === providerId
             );
-            return selectedProvider ? selectedProvider.parameters : [];
+            return selectedProvider
+              ? selectedProvider.parameters.filter((p) => !p.manual)
+              : [];
           })
         );
       })

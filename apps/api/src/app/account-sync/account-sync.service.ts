@@ -1,17 +1,18 @@
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
-import { ACCOUNT_SYNC_QUEUE } from '@ghostfolio/common/config';
 import {
   CreateAccountSyncDto,
   UpdateAccountSyncDto
 } from '@ghostfolio/common/dtos/account-sync.dto';
+import { ManualSyncRequest } from '@ghostfolio/common/dtos/manual-sync-request.dto';
+// New import
 import { AccountSync } from '@ghostfolio/common/entities/account-sync.entity';
 
-import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
+
 // New import
-import { Queue } from 'bull';
 
 import { SyncProviderManager } from '../sync/sync-provider.manager';
+import { SyncRunnerService } from '../sync/sync-runner.service';
 
 // New import
 
@@ -20,7 +21,7 @@ export class AccountSyncService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly syncProviderManager: SyncProviderManager,
-    @InjectQueue(ACCOUNT_SYNC_QUEUE) private readonly syncQueue: Queue // Inject the sync queue
+    private readonly syncRunnerService: SyncRunnerService
   ) {}
 
   async create(
@@ -75,7 +76,11 @@ export class AccountSyncService {
     });
   }
 
-  async syncNow(id: string, userId: string): Promise<void> {
+  async syncNow(
+    id: string,
+    userId: string,
+    manualSyncRequest: ManualSyncRequest
+  ): Promise<string | number> {
     const accountSync = await this.prismaService.accountSync.findUnique({
       where: { id, userId }
     });
@@ -84,6 +89,23 @@ export class AccountSyncService {
       throw new Error(`Account sync with ID ${id} not found.`);
     }
 
-    await this.syncQueue.add('process-sync', { accountSyncId: id });
+    const jobId = await this.syncRunnerService.startJob('process-sync', {
+      accountSyncId: id,
+      manualParameters: manualSyncRequest.manualParameters
+    });
+
+    return jobId;
+  }
+
+  async getSyncJobStatus(id: string, jobId: string) {
+    console.log(`Get status ${id} job ${JSON.stringify(jobId)}`);
+    const status = await this.syncRunnerService.getJobStatus(jobId);
+    return status;
+  }
+
+  async sendSyncJobResponse(id: string, jobId: string, body: object) {
+    console.log(`Sending ${id} job ${JSON.stringify(jobId)}`);
+    const result = this.syncRunnerService.respond(jobId, body);
+    return result;
   }
 }

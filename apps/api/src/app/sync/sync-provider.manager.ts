@@ -1,4 +1,7 @@
-import { SyncProvider } from '@ghostfolio/common/interfaces/sync-provider.interface';
+import {
+  SyncProvider,
+  SyncProviderParameter
+} from '@ghostfolio/common/interfaces/sync-provider.interface';
 
 import { Injectable } from '@nestjs/common';
 
@@ -16,5 +19,13 @@ export class SyncProviderManager {
 
   public getAll(): SyncProvider[] {
     return Array.from(this.providers.values());
+  }
+
+  public getManualParameters(id: string): SyncProviderParameter[] {
+    const provider = this.get(id);
+    if (provider) {
+      return provider.parameters.filter((param) => param.manual);
+    }
+    return [];
   }
 }

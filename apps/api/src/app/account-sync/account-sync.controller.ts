@@ -2,6 +2,9 @@ import {
   CreateAccountSyncDto,
   UpdateAccountSyncDto
 } from '@ghostfolio/common/dtos/account-sync.dto';
+import { ManualSyncRequest } from '@ghostfolio/common/dtos/manual-sync-request.dto';
+
+// New import
 
 import {
   Body,
@@ -58,9 +61,37 @@ export class AccountSyncController {
   }
 
   @Post(':id/sync')
-  async syncNow(@Param('id') id: string, @Req() req: Request) {
+  async syncNow(
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Body() manualSyncRequest: ManualSyncRequest // Modified
+  ) {
     const userId = req.user['id'];
-    await this.accountSyncService.syncNow(id, userId);
-    return { message: 'Sync initiated successfully.' };
+    const jobId = await this.accountSyncService.syncNow(
+      id,
+      userId,
+      manualSyncRequest
+    ); // Modified
+    return { message: 'Sync initiated successfully.', jobId: jobId };
+  }
+
+  // Frontend polls this endpoint
+  @Get(':id/sync/:jobId/status')
+  async getSyncJobStatus(
+    @Param('id') id: string,
+    @Param('jobId') jobId: string
+  ) {
+    return this.accountSyncService.getSyncJobStatus(id, jobId);
+  }
+
+  // Frontend sends user input
+  @Post(':id/sync/:jobId/respond')
+  async sendSyncJobResponse(
+    @Param('id') id: string,
+    @Param('jobId') jobId: string,
+    @Body() body: object
+  ) {
+    await this.accountSyncService.sendSyncJobResponse(id, jobId, body);
+    return { ok: true };
   }
 }
