@@ -107,7 +107,7 @@ class TradeRepublicApiService {
     }
 
     const responseHeaders = headersToDict(verifyResponse.headers);
-    const sessionToken = responseHeaders['set-cookie']?.['tr_session'];
+    const sessionToken = responseHeaders['set-cookie']?.['tr_external_id'];
 
     if (!sessionToken) {
       throw new Error('Session token not found.');

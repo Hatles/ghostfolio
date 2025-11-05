@@ -50,6 +50,7 @@ import { ImportModule } from './import/import.module';
 import { InfoModule } from './info/info.module';
 import { LogoModule } from './logo/logo.module';
 import { OrderModule } from './order/order.module';
+import { PlanModule } from './plan/plan.module';
 import { PlatformModule } from './platform/platform.module';
 import { PortfolioModule } from './portfolio/portfolio.module';
 import { RedisCacheModule } from './redis-cache/redis-cache.module';
@@ -104,6 +105,7 @@ import { UserModule } from './user/user.module';
     PropertyModule,
     PublicModule,
     RedisCacheModule,
+    PlanModule,
     ScheduleModule.forRoot(),
     ServeStaticModule.forRoot({
       exclude: ['/.well-known/*wildcard', '/api/*wildcard', '/sitemap.xml'],

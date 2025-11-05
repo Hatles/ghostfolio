@@ -152,6 +152,11 @@ export const internalRoutes: Record<string, InternalRoute> = {
         path: 'x-ray',
         routerLink: ['/portfolio', 'x-ray'],
         title: 'X-ray'
+      },
+      plan: {
+        path: 'plan',
+        routerLink: ['/portfolio', 'plan'],
+        title: $localize`Plan`
       }
     },
     title: $localize`Portfolio`

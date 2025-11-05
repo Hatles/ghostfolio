@@ -1,0 +1,21 @@
+<table>
+  <thead>
+    <tr>
+      <th>Symbol</th>
+      <th>Provisional Performance</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let holding of holdings">
+      <td>{{ holding.symbol }}</td>
+      <td>
+        <input
+          #performance
+          type="number"
+          (change)="savePerformance(holding.symbol, performance.value)"
+        />
+      </td>
+    </tr>
+  </tbody>
+</table>

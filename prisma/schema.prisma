@@ -28,6 +28,7 @@ model Access {
 
 model Account {
   activities Order[]
+  plannedActivities PlannedOrder[]
   balance    Float            @default(0)
   balances   AccountBalance[]
   comment    String?
@@ -184,6 +185,7 @@ model Settings {
 
 model SymbolProfile {
   activities             Order[]
+  plannedActivities      PlannedOrder[]
   assetClass             AssetClass?
   assetSubClass          AssetSubClass?
   comment                String?
@@ -248,11 +250,12 @@ model Subscription {
 }
 
 model Tag {
-  activities Order[]
-  id         String  @id @default(uuid())
-  name       String
-  user       User?   @relation(fields: [userId], onDelete: Cascade, references: [id])
-  userId     String?
+  activities        Order[]
+  plannedActivities PlannedOrder[]
+  id                String  @id @default(uuid())
+  name              String
+  user              User?   @relation(fields: [userId], onDelete: Cascade, references: [id])
+  userId            String?
 
   @@unique([name, userId])
   @@index([name])
@@ -264,6 +267,7 @@ model User {
   accessToken   String?
   accounts      Account[]
   activities    Order[]
+  plannedActivities PlannedOrder[]
   analytics     Analytics?
   apiKeys       ApiKey[]
   authChallenge String?
@@ -279,6 +283,7 @@ model User {
   updatedAt     DateTime        @updatedAt
   watchlist     SymbolProfile[] @relation("UserWatchlist")
   SymbolProfile SymbolProfile[]
+  plans         Plan[]
 
   @@index([accessToken])
   @@index([createdAt])
@@ -369,4 +374,77 @@ enum Type {
 enum ViewMode {
   DEFAULT
   ZEN
+}
+
+model Plan {
+  id                  String               @id @default(uuid())
+  name                String
+  startDate           DateTime
+  user                User                 @relation(fields: [userId], references: [id])
+  userId              String
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  milestones          Milestone[]
+  plannedOrders       PlannedOrder[]
+  holdingPerformances HoldingPerformance[]
+
+  @@index([userId])
+}
+
+model Milestone {
+  id        String   @id @default(uuid())
+  name      String
+  date      DateTime
+  icon      String
+  plan      Plan     @relation(fields: [planId], references: [id])
+  planId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([planId])
+}
+
+model PlannedOrder {
+  account         Account?      @relation(fields: [accountId, accountUserId], references: [id, userId])
+  accountId       String?
+  accountUserId   String?
+  comment         String?
+  createdAt       DateTime      @default(now())
+  currency        String?
+  date            DateTime
+  endDate         DateTime?
+  frequency       String?
+  fee             Float
+  id              String        @id @default(uuid())
+  isDraft         Boolean       @default(false)
+  quantity        Float
+  symbolProfileId String
+  tags            Tag[]
+  type            Type
+  unitPrice       Float
+  updatedAt       DateTime      @updatedAt
+  user            User          @relation(fields: [userId], onDelete: Cascade, references: [id])
+  userId          String
+  planId          String
+  plan            Plan          @relation(fields: [planId], references: [id])
+  SymbolProfile   SymbolProfile @relation(fields: [symbolProfileId], references: [id])
+
+  @@index([accountId])
+  @@index([date])
+  @@index([isDraft])
+  @@index([userId])
+  @@index([planId])
+}
+
+model HoldingPerformance {
+  id        String   @id @default(uuid())
+  symbol    String
+  value     Float
+  plan      Plan     @relation(fields: [planId], references: [id])
+  planId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([planId, symbol])
+  @@index([planId])
 }

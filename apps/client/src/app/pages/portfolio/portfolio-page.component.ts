@@ -53,6 +53,11 @@ export class PortfolioPageComponent implements OnDestroy, OnInit {
                 internalRoutes.portfolio.subRoutes.activities.routerLink
             },
             {
+              iconName: 'swap-vertical-outline',
+              label: internalRoutes.portfolio.subRoutes.plan.title,
+              routerLink: internalRoutes.portfolio.subRoutes.plan.routerLink
+            },
+            {
               iconName: 'pie-chart-outline',
               label: internalRoutes.portfolio.subRoutes.allocations.title,
               routerLink:

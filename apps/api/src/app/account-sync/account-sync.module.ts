@@ -1,7 +1,6 @@
-import { PrismaModule } from '@ghostfolio/api/services/prisma/prisma.module';
-
 import { Module } from '@nestjs/common';
 
+import { PrismaModule } from '../../services/prisma/prisma.module';
 import { SyncModule } from '../sync/sync.module';
 import { AccountSyncController } from './account-sync.controller';
 import { AccountSyncService } from './account-sync.service';

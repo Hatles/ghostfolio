@@ -1,0 +1,42 @@
+<div>
+  <button (click)="showForm = !showForm">
+    {{ showForm ? 'View List' : 'Create Plan' }}
+  </button>
+
+  <gf-plan-form *ngIf="showForm"></gf-plan-form>
+  <gf-plan-list *ngIf="!showForm"></gf-plan-list>
+</div>
+
+<div *ngIf="selectedPlan">
+  <h2>{{ selectedPlan.name }}</h2>
+
+  <div>
+    <h3>Holdings</h3>
+    <gf-holding-list
+      [planId]="selectedPlan.id"
+      [startDate]="selectedPlan.startDate"
+    ></gf-holding-list>
+  </div>
+
+  <div>
+    <h3>Milestones</h3>
+    <gf-milestone-list [planId]="selectedPlan.id"></gf-milestone-list>
+  </div>
+
+  <div>
+    <h3>Planned Orders</h3>
+    <gf-planned-order-list [planId]="selectedPlan.id"></gf-planned-order-list>
+  </div>
+
+  <div>
+    <h3>Projection</h3>
+    <canvas
+      baseChart
+      [chartType]="chartType"
+      [datasets]="chartData"
+      [labels]="chartLabels"
+      [legend]="chartLegend"
+      [options]="chartOptions"
+    ></canvas>
+  </div>
+</div>
