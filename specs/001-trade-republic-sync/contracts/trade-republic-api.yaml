@@ -1,0 +1,44 @@
+openapi: 3.0.0
+info:
+  title: Account Sync API Extensions for Trade Republic
+  version: 1.0.0
+paths:
+  /account-syncs/{id}/sync:
+    post:
+      summary: Trigger manual synchronization for an account sync, accepting manual parameters
+      operationId: triggerAccountSyncWithManualParameters
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: The ID of the account sync configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualSyncRequest'
+      responses:
+        '200':
+          description: Manual synchronization initiated successfully
+        '400':
+          description: Invalid manual parameters or PIN
+        '401':
+          description: Unauthorized (e.g., incorrect PIN)
+        '404':
+          description: Account sync configuration not found
+        '503':
+          description: External API unavailable
+components:
+  schemas:
+    ManualSyncRequest:
+      type: object
+      required:
+        - pin
+      properties:
+        manualParameters:
+          type: object
+          additionalProperties: true
+          description: Dynamic manual parameters required by some providers.

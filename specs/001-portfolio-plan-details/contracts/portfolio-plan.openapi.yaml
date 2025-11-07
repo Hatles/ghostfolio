@@ -1,0 +1,147 @@
+openapi: 3.0.0
+info:
+  title: Portfolio Plan API
+  version: 1.0.0
+paths:
+  /api/v1/plan:
+    post:
+      summary: Create a new plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePlanDto'
+      responses:
+        '201':
+          description: The created plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanDto'
+  /api/v1/plan/{planId}/order:
+    post:
+      summary: Create a new planned order
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePlannedOrderDto'
+      responses:
+        '201':
+          description: The created planned order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedOrderDto'
+  /api/v1/plan/{planId}/order/{orderId}:
+    put:
+      summary: Update a planned order
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePlannedOrderDto'
+      responses:
+        '200':
+          description: The updated planned order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedOrderDto'
+    delete:
+      summary: Delete a planned order
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No content
+components:
+  schemas:
+    CreatePlanDto:
+      type: object
+      properties:
+        name:
+          type: string
+    PlanDto:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    CreatePlannedOrderDto:
+      type: object
+      properties:
+        symbol:
+          type: string
+        type:
+          type: string
+          enum: [BUY, SELL]
+        quantity:
+          type: number
+        price:
+          type: number
+        date:
+          type: string
+          format: date-time
+    UpdatePlannedOrderDto:
+      type: object
+      properties:
+        symbol:
+          type: string
+        type:
+          type: string
+          enum: [BUY, SELL]
+        quantity:
+          type: number
+        price:
+          type: number
+        date:
+          type: string
+          format: date-time
+    PlannedOrderDto:
+      type: object
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        type:
+          type: string
+          enum: [BUY, SELL]
+        quantity:
+          type: number
+        price:
+          type: number
+        date:
+          type: string
+          format: date-time

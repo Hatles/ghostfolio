@@ -1,0 +1,308 @@
+openapi: 3.0.0
+info:
+  title: Portfolio Plan Simulation API
+  version: 1.0.0
+paths:
+  /plans:
+    get:
+      summary: Get all plans
+      responses:
+        '200':
+          description: A list of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plan'
+    post:
+      summary: Create a plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePlanDto'
+      responses:
+        '201':
+          description: The created plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+  /plans/{planId}:
+    get:
+      summary: Get a plan by ID
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+    put:
+      summary: Update a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePlanDto'
+      responses:
+        '200':
+          description: The updated plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+    delete:
+      summary: Delete a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No content
+
+  /plans/{planId}/milestones:
+    post:
+      summary: Create a milestone
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMilestoneDto'
+      responses:
+        '201':
+          description: The created milestone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Milestone'
+
+  /milestones/{milestoneId}:
+    put:
+      summary: Update a milestone
+      parameters:
+        - name: milestoneId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMilestoneDto'
+      responses:
+        '200':
+          description: The updated milestone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Milestone'
+    delete:
+      summary: Delete a milestone
+      parameters:
+        - name: milestoneId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No content
+
+  /plans/{planId}/planned-orders:
+    post:
+      summary: Create a planned order
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePlannedOrderDto'
+      responses:
+        '201':
+          description: The created planned order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedOrder'
+
+  /planned-orders/{plannedOrderId}:
+    put:
+      summary: Update a planned order
+      parameters:
+        - name: plannedOrderId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePlannedOrderDto'
+      responses:
+        '200':
+          description: The updated planned order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedOrder'
+    delete:
+      summary: Delete a planned order
+      parameters:
+        - name: plannedOrderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No content
+
+  /plans/{planId}/holding-performances:
+    post:
+      summary: Create or update a holding performance
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHoldingPerformanceDto'
+      responses:
+        '200':
+          description: The created or updated holding performance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoldingPerformance'
+
+components:
+  schemas:
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        startDate:
+          type: string
+          format: date
+    CreatePlanDto:
+      type: object
+      properties:
+        name:
+          type: string
+        startDate:
+          type: string
+          format: date
+    UpdatePlanDto:
+      type: object
+      properties:
+        name:
+          type: string
+        startDate:
+          type: string
+          format: date
+    Milestone:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        date:
+          type: string
+          format: date
+        icon:
+          type: string
+    CreateMilestoneDto:
+      type: object
+      properties:
+        name:
+          type: string
+        date:
+          type: string
+          format: date
+        icon:
+          type: string
+    UpdateMilestoneDto:
+      type: object
+      properties:
+        name:
+          type: string
+        date:
+          type: string
+          format: date
+        icon:
+          type: string
+    PlannedOrder:
+      type: object
+      properties:
+        id:
+          type: string
+        # ... all fields from the PlannedOrder entity in data-model.md
+    CreatePlannedOrderDto:
+      type: object
+      properties:
+        # ... all fields from the PlannedOrder entity in data-model.md, except id, createdAt, updatedAt
+    UpdatePlannedOrderDto:
+      type: object
+      properties:
+        # ... all fields from the PlannedOrder entity in data-model.md, except id, createdAt, updatedAt
+    HoldingPerformance:
+      type: object
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        value:
+          type: number
+    CreateHoldingPerformanceDto:
+      type: object
+      properties:
+        symbol:
+          type: string
+        value:
+          type: number
