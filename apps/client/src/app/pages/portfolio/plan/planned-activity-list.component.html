@@ -1,0 +1,58 @@
+<div class="header">
+  <h2>Planned Activities</h2>
+  <button
+    color="primary"
+    mat-raised-button
+    (click)="openCreatePlannedActivityDialog()"
+  >
+    Add Planned Activity
+  </button>
+</div>
+
+@let plannedActivities = plannedActivities$ | async;
+
+@if (plannedActivities) {
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Symbol</th>
+        <th>Type</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Frequency</th>
+        <th>End date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (
+        activity of plannedActivities.plannedActivities;
+        track activity.id
+      ) {
+        <tr>
+          <td>{{ activity.date | date }}</td>
+          <td>{{ activity.SymbolProfile?.symbol }}</td>
+          <td>{{ activity.type }}</td>
+          <td>{{ activity.quantity }}</td>
+          <td>{{ activity.unitPrice | currency }}</td>
+          <td>{{ activity.frequency }}</td>
+          <td>{{ activity.endDate | date }}</td>
+          <td>
+            <button
+              mat-icon-button
+              (click)="openUpdatePlannedActivityDialog(activity)"
+            >
+              <ion-icon name="create-outline"></ion-icon>
+            </button>
+            <button mat-icon-button (click)="onDeletePlannedActivity(activity)">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <div class="skeleton-loader table-loader"></div>
+}

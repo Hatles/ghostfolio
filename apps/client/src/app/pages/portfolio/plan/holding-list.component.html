@@ -1,21 +1,24 @@
+<div class="header">
+  <h2>Holdings</h2>
+</div>
 <table>
   <thead>
     <tr>
       <th>Symbol</th>
-      <th>Provisional Performance</th>
-      <th></th>
+      <th>Name</th>
+      <th>Quantity</th>
+      <th>Value</th>
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let holding of holdings">
-      <td>{{ holding.symbol }}</td>
-      <td>
-        <input
-          #performance
-          type="number"
-          (change)="savePerformance(holding.symbol, performance.value)"
-        />
-      </td>
-    </tr>
+    @for (holding of holdings; track holding.symbol) {
+      <tr>
+        <td>{{ holding.symbol }}</td>
+        <td>{{ holding.name }}</td>
+        <td>{{ holding.quantity }}</td>
+        <td>{{ holding.valueInBaseCurrency }}</td>
+        <!--      <td><input type="text" [value]="holding.value" (change)="savePerformance(holding.symbol, $event.target.value)"></td>-->
+      </tr>
+    }
   </tbody>
 </table>

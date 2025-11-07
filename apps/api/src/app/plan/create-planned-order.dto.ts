@@ -17,6 +17,9 @@ import {
 import { isString } from 'lodash';
 
 export class CreatePlannedOrderDto {
+  @IsString()
+  planId?: string;
+
   @IsOptional()
   @IsString()
   accountId?: string;

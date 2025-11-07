@@ -1,1 +1,40 @@
-<p>milestone-list works!</p>
+<div class="header">
+  <h2>Milestones</h2>
+  <button color="primary" mat-raised-button (click)="onAddMilestone()">
+    Add Milestone
+  </button>
+</div>
+
+@let milestones = milestones$ | async;
+
+@if (milestones) {
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Name</th>
+        <th>Icon</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (milestone of milestones; track milestone.id) {
+        <tr>
+          <td>{{ milestone.date | date }}</td>
+          <td>{{ milestone.name }}</td>
+          <td>{{ milestone.icon }}</td>
+          <td>
+            <button mat-icon-button (click)="onEditMilestone(milestone)">
+              <ion-icon name="create-outline"></ion-icon>
+            </button>
+            <button mat-icon-button (click)="onDeleteMilestone(milestone)">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <div class="skeleton-loader table-loader"></div>
+}

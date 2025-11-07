@@ -1,3 +1,5 @@
+import { PortfolioPosition } from '@ghostfolio/common/interfaces';
+
 import { Component, Input, OnInit } from '@angular/core';
 
 import { HoldingPerformanceDataService } from '../../../services/data/plan/holding-performance-data.service';
@@ -9,9 +11,8 @@ import { HoldingPerformanceDataService } from '../../../services/data/plan/holdi
 })
 export class HoldingListComponent implements OnInit {
   @Input() planId: string;
-  @Input() startDate: string;
 
-  holdings: any[] = [];
+  holdings: PortfolioPosition[] = [];
 
   constructor(
     private holdingPerformanceDataService: HoldingPerformanceDataService
@@ -19,9 +20,9 @@ export class HoldingListComponent implements OnInit {
 
   ngOnInit(): void {
     this.holdingPerformanceDataService
-      .getHoldings(this.planId, this.startDate)
+      .getHoldings(this.planId)
       .subscribe((holdings) => {
-        this.holdings = holdings;
+        this.holdings = holdings.holdings;
       });
   }
 

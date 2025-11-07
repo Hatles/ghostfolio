@@ -16,6 +16,7 @@ import type { MarketDataPreset } from './market-data-preset.type';
 import type { MarketState } from './market-state.type';
 import type { Market } from './market.type';
 import type { OrderWithAccount } from './order-with-account.type';
+import type { PlannedOrderWithAccount } from './planned-order-with-account.type';
 import type { RequestWithUser } from './request-with-user.type';
 import type { SubscriptionOfferKey } from './subscription-offer-key.type';
 import type { SubscriptionType } from './subscription-type.type';
@@ -41,6 +42,7 @@ export type {
   MarketDataPreset,
   MarketState,
   OrderWithAccount,
+  PlannedOrderWithAccount,
   RequestWithUser,
   SubscriptionOfferKey,
   SubscriptionType,

@@ -10,21 +10,23 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class MilestoneDataService {
+  private apiUrl = '/api/v1/plans';
+
   constructor(private http: HttpClient) {}
 
   findAll(planId: string): Observable<Milestone[]> {
-    return this.http.get<Milestone[]>(`/api/plans/${planId}/milestones`);
+    return this.http.get<Milestone[]>(`${this.apiUrl}/${planId}/milestones`);
   }
 
   findOne(planId: string, milestoneId: string): Observable<Milestone> {
     return this.http.get<Milestone>(
-      `/api/plans/${planId}/milestones/${milestoneId}`
+      `${this.apiUrl}/${planId}/milestones/${milestoneId}`
     );
   }
 
   create(planId: string, milestone: CreateMilestoneDto): Observable<Milestone> {
     return this.http.post<Milestone>(
-      `/api/plans/${planId}/milestones`,
+      `${this.apiUrl}/${planId}/milestones`,
       milestone
     );
   }
@@ -35,14 +37,14 @@ export class MilestoneDataService {
     milestone: UpdateMilestoneDto
   ): Observable<Milestone> {
     return this.http.put<Milestone>(
-      `/api/plans/${planId}/milestones/${milestoneId}`,
+      `${this.apiUrl}/${planId}/milestones/${milestoneId}`,
       milestone
     );
   }
 
   remove(planId: string, milestoneId: string): Observable<void> {
     return this.http.delete<void>(
-      `/api/plans/${planId}/milestones/${milestoneId}`
+      `${this.apiUrl}/${planId}/milestones/${milestoneId}`
     );
   }
 }

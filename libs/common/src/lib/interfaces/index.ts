@@ -59,6 +59,8 @@ import type { LookupResponse } from './responses/lookup-response.interface';
 import type { MarketDataDetailsResponse } from './responses/market-data-details-response.interface';
 import type { MarketDataOfMarketsResponse } from './responses/market-data-of-markets-response.interface';
 import type { OAuthResponse } from './responses/oauth-response.interface';
+import { PlannedActivitiesResponse } from './responses/planned-activities-response.interface';
+import { PlannedActivityResponse } from './responses/planned-activity-response.interface';
 import type { PortfolioDividendsResponse } from './responses/portfolio-dividends-response.interface';
 import { PortfolioHoldingResponse } from './responses/portfolio-holding-response.interface';
 import type { PortfolioHoldingsResponse } from './responses/portfolio-holdings-response.interface';
@@ -87,6 +89,8 @@ export {
   AccountsResponse,
   ActivitiesResponse,
   ActivityResponse,
+  PlannedActivitiesResponse,
+  PlannedActivityResponse,
   AdminData,
   AdminJobs,
   AdminMarketData,

@@ -1,42 +1,57 @@
-<div>
-  <button (click)="showForm = !showForm">
-    {{ showForm ? 'View List' : 'Create Plan' }}
-  </button>
-
-  <gf-plan-form *ngIf="showForm"></gf-plan-form>
-  <gf-plan-list *ngIf="!showForm"></gf-plan-list>
-</div>
-
-<div *ngIf="selectedPlan">
-  <h2>{{ selectedPlan.name }}</h2>
-
-  <div>
-    <h3>Holdings</h3>
-    <gf-holding-list
-      [planId]="selectedPlan.id"
-      [startDate]="selectedPlan.startDate"
-    ></gf-holding-list>
+<div class="container">
+  <div class="header">
+    <h1>Portfolio Plan</h1>
+    <button color="primary" mat-raised-button (click)="createPlan()">
+      Create New Plan
+    </button>
   </div>
 
   <div>
-    <h3>Milestones</h3>
-    <gf-milestone-list [planId]="selectedPlan.id"></gf-milestone-list>
+    <mat-form-field>
+      <mat-label>Select Plan</mat-label>
+      <mat-select
+        [value]="selectedPlan"
+        (selectionChange)="selectedPlanChanged($event.value)"
+      >
+        @for (plan of plans$ | async; track plan.id) {
+          <mat-option [value]="plan">
+            {{ plan.name }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
   </div>
 
-  <div>
-    <h3>Planned Orders</h3>
-    <gf-planned-order-list [planId]="selectedPlan.id"></gf-planned-order-list>
-  </div>
+  @if (selectedPlan) {
+    <div>
+      <div class="header">
+        <h2>{{ selectedPlan.name }}</h2>
+        <div>
+          <button color="primary" mat-button (click)="updatePlan()">
+            Update Plan
+          </button>
+          <button color="warn" mat-button (click)="deletePlan()">
+            Delete Plan
+          </button>
+        </div>
+      </div>
 
-  <div>
-    <h3>Projection</h3>
-    <canvas
-      baseChart
-      [chartType]="chartType"
-      [datasets]="chartData"
-      [labels]="chartLabels"
-      [legend]="chartLegend"
-      [options]="chartOptions"
-    ></canvas>
-  </div>
+      <div class="chart-container">
+        <canvas
+          baseChart
+          [datasets]="chartData"
+          [legend]="chartLegend"
+          [options]="chartOptions"
+          [type]="chartType"
+        >
+        </canvas>
+      </div>
+
+      <gf-holding-list [planId]="selectedPlan.id"></gf-holding-list>
+      <gf-milestone-list [planId]="selectedPlan.id"></gf-milestone-list>
+      <gf-planned-activity-list
+        [planId]="selectedPlan.id"
+      ></gf-planned-activity-list>
+    </div>
+  }
 </div>

@@ -1,37 +1,53 @@
-import { Type } from '@prisma/client';
+import { IsCurrencyCode } from '@ghostfolio/api/validators/is-currency-code';
+import { IsAfter1970Constraint } from '@ghostfolio/common/validator-constraints/is-after-1970';
+
+import { AssetClass, AssetSubClass, DataSource, Type } from '@prisma/client';
+import { Transform, TransformFnParams } from 'class-transformer';
 import {
   IsISO8601,
   IsString,
   IsNumber,
   IsOptional,
   IsEnum,
-  IsArray
+  IsArray,
+  Validate,
+  Min
 } from 'class-validator';
+import { isString } from 'lodash';
 
 export class UpdatePlannedOrderDto {
   @IsOptional()
   @IsString()
   accountId?: string;
 
+  @IsEnum(AssetClass, { each: true })
   @IsOptional()
-  @IsEnum(Type)
-  type?: Type;
+  assetClass?: AssetClass;
+
+  @IsEnum(AssetSubClass, { each: true })
+  @IsOptional()
+  assetSubClass?: AssetSubClass;
 
   @IsOptional()
   @IsString()
-  symbol?: string;
+  @Transform(({ value }: TransformFnParams) =>
+    isString(value) ? value.trim() : value
+  )
+  comment?: string;
 
-  @IsOptional()
-  @IsNumber()
-  quantity?: number;
+  @IsCurrencyCode()
+  currency: string;
 
+  @IsCurrencyCode()
   @IsOptional()
-  @IsNumber()
-  unitPrice?: number;
+  customCurrency?: string;
 
-  @IsOptional()
+  @IsString()
+  dataSource: DataSource;
+
   @IsISO8601()
-  date?: string;
+  @Validate(IsAfter1970Constraint)
+  date: string;
 
   @IsOptional()
   @IsISO8601()
@@ -41,16 +57,28 @@ export class UpdatePlannedOrderDto {
   @IsString()
   frequency?: string;
 
-  @IsOptional()
   @IsNumber()
-  fee?: number;
+  @Min(0)
+  fee: number;
 
-  @IsOptional()
   @IsString()
-  comment?: string;
+  id: string;
 
-  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  quantity: number;
+
+  @IsString()
+  symbol: string;
+
   @IsArray()
-  @IsString({ each: true })
+  @IsOptional()
   tags?: string[];
+
+  @IsString()
+  type: Type;
+
+  @IsNumber()
+  @Min(0)
+  unitPrice: number;
 }

@@ -1,0 +1,34 @@
+<h1 mat-dialog-title>{{ data?.plan ? 'Update Plan' : 'Create New Plan' }}</h1>
+<div mat-dialog-content [formGroup]="form">
+  <div>
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Plan Name</mat-label>
+      <input formControlName="name" matInput />
+    </mat-form-field>
+  </div>
+  <div class="mb-3">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label i18n>Start Date</mat-label>
+      <input formControlName="startDate" matInput [matDatepicker]="date" />
+      <mat-datepicker-toggle class="mr-2" matSuffix [for]="date">
+        <ion-icon
+          class="text-muted"
+          matDatepickerToggleIcon
+          name="calendar-clear-outline"
+        />
+      </mat-datepicker-toggle>
+      <mat-datepicker #date disabled="false" />
+    </mat-form-field>
+  </div>
+</div>
+<div mat-dialog-actions>
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button
+    cdkFocusInitial
+    mat-button
+    [disabled]="form.invalid"
+    [mat-dialog-close]="form.value"
+  >
+    {{ data?.plan ? 'Update' : 'Create' }}
+  </button>
+</div>

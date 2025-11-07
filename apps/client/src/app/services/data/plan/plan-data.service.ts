@@ -4,13 +4,21 @@ import { UpdatePlanDto } from '@ghostfolio/api/app/plan/update-plan.dto';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Plan } from '@prisma/client';
-import { Observable } from 'rxjs';
+import { parseISO } from 'date-fns';
+import { map, Observable } from 'rxjs';
+
+export interface ProjectionLine<
+  T extends { [key: string]: number } = { [key: string]: number }
+> {
+  date: Date;
+  data: T;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class PlanDataService {
-  private apiUrl = '/api/plans';
+  private apiUrl = '/api/v1/plans';
 
   constructor(private http: HttpClient) {}
 
@@ -34,7 +42,16 @@ export class PlanDataService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  getProjection(id: string): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/${id}/projection`);
+  getProjection(id: string): Observable<ProjectionLine[]> {
+    return this.http
+      .get<ProjectionLine[]>(`${this.apiUrl}/${id}/projection`)
+      .pipe(
+        map((projection) =>
+          projection.map((line) => ({
+            ...line,
+            date: parseISO(line.date as unknown as string)
+          }))
+        )
+      );
   }
 }
